@@ -578,13 +578,26 @@ A value near 1.0 indicates the simulation is running close to real time.
 - Stop any remaining SITL processes with `Ctrl + C`
 - Close Gazebo
 
-## Future Work
+## Three-Node Telemetry, Handoff, and Mesh Routing Demo
 
-- Add a third simulated drone
-- Simulate communication between drones
-- Simulate communication range and connection loss
-- Implement mesh networking between drones
-  
+The demo uses three ArduCopter SITL vehicles. Each vehicle sends telemetry through a separate MAVProxy UDP output. The telemetry receiver displays heartbeats and position messages with the vehicle's system ID.
+
+The handoff manager monitors System 1 as the primary relay and System 2 as the backup. It selects an active relay based on heartbeat status and models message delivery through that relay. Tests showed delivery through System 1 during normal operation, through System 2 after System 1 stopped, and message drops when both relay systems were unavailable. System 3 continued sending telemetry but was not eligible to act as the primary or backup relay.
+
+The mesh router is a separate software simulation. It represents links between Systems 1, 2, and 3, selects a route to the receiver using link costs, and allows links to be manually enabled or disabled. With the default links, a message from System 3 takes the multi-hop route through System 2 and System 1. When the System 2–System 1 link is disabled, it uses the alternate System 3–System 1 route. When both available paths are disabled, it reports that no route is available.
+
+These components demonstrate simulated telemetry, primary/backup node handoff, and application-level mesh routing. The mesh router models paths in software; messages do not travel through ArduPilot's actual vehicle-to-vehicle communication, and the simulation does not model communication range.
+
+### Manual Test Results
+
+- Normal operation: System 1 selected as active; message delivered through the primary route.
+- System 1 stopped: System 2 selected as active; message delivery continued through the backup.
+- System 2 stopped while System 1 remained available: System 1 remained active.
+- Both relay systems stopped: no active relay; the manager dropped the message.
+- Default mesh links: message routed System 3 → System 2 → System 1 → Receiver.
+- System 2–System 1 link disabled: message rerouted System 3 → System 1 → Receiver.
+- Both routes from System 3 disabled: router reported no route.
+
 ## Credits
 - [Gavin Ebel](https://github.com/Gav0822)
 - [Justin Puterbaugh](https://github.com/Jputerbaugh)
