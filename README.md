@@ -123,6 +123,19 @@ echo 'export GZ_SIM_RESOURCE_PATH=$HOME/ProjectEcho/ardupilot_gazebo/models:$HOM
 source ~/.bashrc
 ```
 
+## Quick Run
+
+-Open terminal in working directory
+
+```bash
+./waf three-drone-mesh
+```
+
+-For more telemetry data (WARNING, MAY CAUSE ISSUES WITH CONTROL)
+```bash
+MESH_GCS_MODE=mesh-fed ./waf three-drone-mesh
+```
+
 ## Run Gazebo with SITL
 
 - Open Ubuntu Terminal 1 and start Gazebo
